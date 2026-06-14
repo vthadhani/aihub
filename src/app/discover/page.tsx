@@ -3,6 +3,7 @@ import { DiscoverFeed } from "./DiscoverFeed";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { Suspense } from "react";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,9 @@ export default async function DiscoverPage({
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <DiscoverFeed posts={posts as any} stats={{ users: stats[0], posts: stats[1] }} />
+      <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-8"><div className="h-96 animate-pulse bg-muted rounded-xl" /></div>}>
+        <DiscoverFeed posts={posts as any} stats={{ users: stats[0], posts: stats[1] }} />
+      </Suspense>
     </div>
   );
 }
