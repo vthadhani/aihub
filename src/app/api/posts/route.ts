@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
-    const { title, description, type, content, imageUrl, tags, remixedFromId } = await req.json();
+    const { title, description, type, content, imageUrl, tags, isFree, price, remixedFromId } = await req.json();
 
     if (!title?.trim()) return NextResponse.json({ error: "Title is required" }, { status: 400 });
     const validTypes = ["ART", "PROMPT", "APP", "WORKFLOW"];
@@ -22,6 +22,8 @@ export async function POST(req: Request) {
         content: content?.trim() || null,
         imageUrl: imageUrl?.trim() || null,
         tags: Array.isArray(tags) ? tags.slice(0, 10) : [],
+        isFree: isFree !== false,
+        price: !isFree && price ? parseFloat(price) : null,
         authorId: session.user.id,
         remixedFromId: remixedFromId || null,
       },

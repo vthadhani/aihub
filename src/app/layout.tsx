@@ -7,12 +7,11 @@ import { Toaster } from "@/components/ui/toaster";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "AIHub — Discover & Share AI Creations",
-  description:
-    "The community for AI creators. Share AI art, prompts, apps, and workflows. Discover what others are building.",
+  title: "AI Forest — Buy & Sell AI Creations",
+  description: "The marketplace for AI creators. Buy and sell AI art, prompts, apps, and workflows.",
   openGraph: {
-    title: "AIHub",
-    description: "The community for AI creators",
+    title: "AI Forest",
+    description: "The marketplace for AI creators",
     type: "website",
   },
 };

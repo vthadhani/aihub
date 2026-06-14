@@ -23,6 +23,12 @@ export type PostWithAuthor = {
   tags: string[];
   published: boolean;
   viewCount: number;
+  salesCount: number;
+  price: number | null;
+  isFree: boolean;
+  rating: number;
+  ratingCount: number;
+  featured: boolean;
   createdAt: Date;
   updatedAt: Date;
   authorId: string;

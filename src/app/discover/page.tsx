@@ -7,37 +7,32 @@ import { Suspense } from "react";
 
 export const dynamic = "force-dynamic";
 
-export default async function DiscoverPage({
-  searchParams,
-}: {
-  searchParams: { type?: string; sort?: string; q?: string };
-}) {
+export default async function DiscoverPage({ searchParams }: { searchParams: { type?: string; sort?: string; q?: string; featured?: string } }) {
   const session = await getServerSession(authOptions);
   const type = searchParams.type?.toUpperCase();
   const sort = searchParams.sort || "trending";
   const q = searchParams.q;
+  const featuredOnly = searchParams.featured === "true";
 
   const validTypes = ["ART", "PROMPT", "APP", "WORKFLOW"];
   const typeFilter = type && validTypes.includes(type) ? type : undefined;
 
   const orderBy =
-    sort === "new"
-      ? { createdAt: "desc" as const }
-      : sort === "top"
-      ? { likes: { _count: "desc" as const } }
-      : { viewCount: "desc" as const };
+    sort === "new"   ? { createdAt: "desc" as const } :
+    sort === "top"   ? { salesCount: "desc" as const } :
+    sort === "price" ? { price: "asc" as const } :
+                       { viewCount: "desc" as const };
 
   const posts = await prisma.post.findMany({
     where: {
       published: true,
       ...(typeFilter && { type: typeFilter as any }),
-      ...(q && {
-        OR: [
-          { title: { contains: q, mode: "insensitive" } },
-          { description: { contains: q, mode: "insensitive" } },
-          { tags: { has: q.toLowerCase() } },
-        ],
-      }),
+      ...(featuredOnly && { featured: true }),
+      ...(q && { OR: [
+        { title: { contains: q, mode: "insensitive" } },
+        { description: { contains: q, mode: "insensitive" } },
+        { tags: { has: q.toLowerCase() } },
+      ]}),
     },
     orderBy,
     take: 48,
@@ -51,16 +46,13 @@ export default async function DiscoverPage({
     },
   });
 
-  const stats = await prisma.$transaction([
-    prisma.user.count(),
-    prisma.post.count({ where: { published: true } }),
-  ]);
+  const total = await prisma.post.count({ where: { published: true, ...(typeFilter && { type: typeFilter as any }) } });
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gray-50">
       <Navbar />
       <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-8"><div className="h-96 animate-pulse bg-muted rounded-xl" /></div>}>
-        <DiscoverFeed posts={posts as any} stats={{ users: stats[0], posts: stats[1] }} />
+        <DiscoverFeed posts={posts as any} total={total} />
       </Suspense>
     </div>
   );
